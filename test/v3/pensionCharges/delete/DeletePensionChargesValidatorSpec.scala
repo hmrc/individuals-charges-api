@@ -14,16 +14,14 @@
  * limitations under the License.
  */
 
-package v3.pensionCharges.delete.def1
+package v3.pensionCharges.delete
 
 import api.models.domain.{Nino, TaxYear}
 import api.models.errors.*
 import api.utils.UnitSpec
-import v3.pensionCharges.delete.DeletePensionChargesValidatorFactory
-import v3.pensionCharges.delete.def1.request.Def1_DeletePensionChargesRequestData
 import v3.pensionCharges.delete.model.request.DeletePensionChargesRequestData
 
-class Def1_DeletePensionChargesValidatorSpec extends UnitSpec {
+class DeletePensionChargesValidatorSpec extends UnitSpec {
   private implicit val correlationId: String = "1234"
 
   private val validNino    = "AA123456A"
@@ -42,7 +40,7 @@ class Def1_DeletePensionChargesValidatorSpec extends UnitSpec {
         val result: Either[ErrorWrapper, DeletePensionChargesRequestData] =
           validator(validNino, validTaxYear).validateAndWrapResult()
 
-        result shouldBe Right(Def1_DeletePensionChargesRequestData(parsedNino, parsedTaxYear))
+        result shouldBe Right(DeletePensionChargesRequestData(parsedNino, parsedTaxYear))
       }
     }
 

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package v3.pensionCharges.delete.def1
+package v3.pensionCharges.delete
 
 import api.controllers.validators.Validator
 import api.controllers.validators.resolvers.{ResolveDetailedTaxYear, ResolveNino}
@@ -22,13 +22,12 @@ import api.models.domain.TaxYear
 import api.models.errors.MtdError
 import cats.data.Validated
 import cats.implicits.*
-import v3.pensionCharges.delete.def1.request.Def1_DeletePensionChargesRequestData
 import v3.pensionCharges.delete.model.request.DeletePensionChargesRequestData
 
 import javax.inject.{Inject, Singleton}
 
 @Singleton
-class Def1_DeletePensionChargesValidator @Inject() (nino: String, taxYear: String) extends Validator[DeletePensionChargesRequestData] {
+class DeletePensionChargesValidator @Inject() (nino: String, taxYear: String) extends Validator[DeletePensionChargesRequestData] {
 
   private val resolveTaxYear = ResolveDetailedTaxYear(
     minimumTaxYear = TaxYear.fromMtd("2021-22")
@@ -38,6 +37,6 @@ class Def1_DeletePensionChargesValidator @Inject() (nino: String, taxYear: Strin
     (
       ResolveNino(nino),
       resolveTaxYear(taxYear)
-    ).mapN(Def1_DeletePensionChargesRequestData.apply)
+    ).mapN(DeletePensionChargesRequestData.apply)
 
 }

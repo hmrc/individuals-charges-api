@@ -18,7 +18,4 @@ package v3.pensionCharges.delete.model.request
 
 import api.models.domain.{Nino, TaxYear}
 
-trait DeletePensionChargesRequestData {
-  val nino: Nino
-  val taxYear: TaxYear
-}
+case class DeletePensionChargesRequestData(nino: Nino, taxYear: TaxYear)

@@ -20,7 +20,6 @@ import api.models.domain.{Nino, TaxYear}
 import api.models.errors.*
 import api.models.outcomes.ResponseWrapper
 import api.services.ServiceSpec
-import v3.pensionCharges.delete.def1.request.Def1_DeletePensionChargesRequestData
 import v3.pensionCharges.delete.model.request.DeletePensionChargesRequestData
 
 import scala.concurrent.Future
@@ -34,7 +33,7 @@ class DeletePensionChargesServiceSpec extends ServiceSpec {
     lazy val service = new DeletePensionChargesService(mockDeletePensionChargesConnector)
   }
 
-  lazy val request: DeletePensionChargesRequestData = Def1_DeletePensionChargesRequestData(nino, taxYear)
+  lazy val request: DeletePensionChargesRequestData = DeletePensionChargesRequestData(nino, taxYear)
 
   "Delete Pension Charges" should {
     "return a Right" when {
