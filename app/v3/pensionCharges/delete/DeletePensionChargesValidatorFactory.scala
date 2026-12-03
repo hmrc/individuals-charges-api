@@ -17,8 +17,6 @@
 package v3.pensionCharges.delete
 
 import api.controllers.validators.Validator
-import v3.pensionCharges.delete.DeletePensionChargesSchema.Def1
-import v3.pensionCharges.delete.def1.Def1_DeletePensionChargesValidator
 import v3.pensionCharges.delete.model.request.DeletePensionChargesRequestData
 
 import javax.inject.Singleton
@@ -26,13 +24,7 @@ import javax.inject.Singleton
 @Singleton
 class DeletePensionChargesValidatorFactory {
 
-  def validator(nino: String, taxYear: String): Validator[DeletePensionChargesRequestData] = {
-
-    val schema = DeletePensionChargesSchema.schema
-
-    schema match {
-      case Def1 => new Def1_DeletePensionChargesValidator(nino, taxYear)
-    }
-  }
+  def validator(nino: String, taxYear: String): Validator[DeletePensionChargesRequestData] =
+    DeletePensionChargesValidator(nino, taxYear)
 
 }

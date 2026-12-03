@@ -21,7 +21,6 @@ import api.models.domain.{Nino, TaxYear}
 import api.models.errors.{InternalError, MtdError, NinoFormatError}
 import api.models.outcomes.ResponseWrapper
 import uk.gov.hmrc.http.StringContextOps
-import v3.pensionCharges.delete.def1.request.Def1_DeletePensionChargesRequestData
 import v3.pensionCharges.delete.model.request.DeletePensionChargesRequestData
 
 import scala.concurrent.Future
@@ -35,7 +34,7 @@ class DeletePensionChargesConnectorSpec extends ConnectorSpec {
 
     def taxYear: TaxYear
 
-    protected val request: DeletePensionChargesRequestData = Def1_DeletePensionChargesRequestData(
+    protected val request: DeletePensionChargesRequestData = DeletePensionChargesRequestData(
       nino = Nino(nino),
       taxYear = taxYear
     )

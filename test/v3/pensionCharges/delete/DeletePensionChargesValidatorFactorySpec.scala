@@ -18,7 +18,6 @@ package v3.pensionCharges.delete
 
 import api.controllers.validators.Validator
 import api.utils.UnitSpec
-import v3.pensionCharges.delete.def1.Def1_DeletePensionChargesValidator
 import v3.pensionCharges.delete.model.request.DeletePensionChargesRequestData
 
 class DeletePensionChargesValidatorFactorySpec extends UnitSpec {
@@ -29,10 +28,10 @@ class DeletePensionChargesValidatorFactorySpec extends UnitSpec {
   private val validatorFactory = new DeletePensionChargesValidatorFactory
 
   "validator" should {
-    "return the Def1 validator" when {
+    "return the validator" when {
       "given a valid request" in {
         val result: Validator[DeletePensionChargesRequestData] = validatorFactory.validator(validNino, validTaxYear)
-        result shouldBe a[Def1_DeletePensionChargesValidator]
+        result shouldBe a[DeletePensionChargesValidator]
 
       }
     }

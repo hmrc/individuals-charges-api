@@ -24,7 +24,7 @@ import api.models.outcomes.ResponseWrapper
 import play.api.Configuration
 import play.api.libs.json.JsValue
 import play.api.mvc.Result
-import v3.pensionCharges.delete.def1.request.Def1_DeletePensionChargesRequestData
+import v3.pensionCharges.delete.model.request.DeletePensionChargesRequestData
 
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
@@ -35,7 +35,7 @@ class DeletePensionChargesControllerSpec
     with MockDeletePensionChargesService {
 
   private val taxYear     = "2020-21"
-  private val requestData = Def1_DeletePensionChargesRequestData(Nino(validNino), TaxYear.fromMtd(taxYear))
+  private val requestData = DeletePensionChargesRequestData(Nino(validNino), TaxYear.fromMtd(taxYear))
 
   "delete" should {
     "return a successful response with status 204 (NO_CONTENT)" when {

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package v3.pensionCharges.delete.def1
+package v3.pensionCharges.delete
 
 import api.models.errors.*
 import api.services.*
@@ -26,7 +26,7 @@ import play.api.libs.json.*
 import play.api.libs.ws.*
 import play.api.test.Helpers.AUTHORIZATION
 
-class Def1_DeletePensionsChargesISpec extends IntegrationBaseSpec {
+class DeletePensionsChargesISpec extends IntegrationBaseSpec {
 
   private trait Test {
 
