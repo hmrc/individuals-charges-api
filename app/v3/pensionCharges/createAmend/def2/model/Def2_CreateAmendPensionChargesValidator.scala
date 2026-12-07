@@ -21,7 +21,7 @@ import api.controllers.validators.{RulesValidator, Validator}
 import api.models.domain.TaxYear
 import api.models.errors.*
 import cats.data.Validated
-import cats.data.Validated.Invalid
+import cats.data.Validated.{Valid, Invalid}
 import cats.implicits.*
 import play.api.libs.json.JsValue
 import v3.pensionCharges.createAmend.def2.model.Def2_CreateAmendPensionChargesRulesValidator.validateBusinessRules
@@ -33,16 +33,12 @@ import javax.inject.Inject
 class Def2_CreateAmendPensionChargesValidator @Inject() (nino: String, taxYear: String, body: JsValue)
     extends Validator[CreateAmendPensionChargesRequestData] {
 
-  private val resolveTaxYear = ResolveDetailedTaxYear(
-    minimumTaxYear = TaxYear.fromMtd("2021-22")
-  )
-
   private val resolveJson = ResolveNonEmptyJsonObject.strictResolver[Def2_CreateAmendPensionChargesRequestBody]
 
   def validate: Validated[Seq[MtdError], CreateAmendPensionChargesRequestData] =
     (
       ResolveNino(nino),
-      resolveTaxYear(taxYear),
+      Valid(TaxYear.fromMtd(taxYear)),
       resolveJson(body)
     ).mapN(Def2_CreateAmendPensionChargesRequestData.apply) andThen validateBusinessRules
 

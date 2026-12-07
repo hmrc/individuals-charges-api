@@ -1,5 +1,5 @@
 /*
- * Copyright 2023 HM Revenue & Customs
+ * Copyright 2026 HM Revenue & Customs
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,8 +17,11 @@
 package v3.pensionCharges.createAmend
 
 import api.config.AppConfig
-import api.controllers.validators.resolvers.ResolveTaxYear
+import api.controllers.validators.resolvers.ResolveDetailedTaxYear
 import api.models.domain.TaxYear
+import api.models.errors.MtdError
+import cats.data.Validated
+import cats.data.Validated.Valid
 
 sealed trait CreateAmendPensionChargesSchema
 
@@ -27,16 +30,11 @@ object CreateAmendPensionChargesSchema {
   case object Def1 extends CreateAmendPensionChargesSchema
   case object Def2 extends CreateAmendPensionChargesSchema
 
-  private val defaultSchema = Def1
+  def schemaFor(taxYear: String)(implicit appConfig: AppConfig): Validated[Seq[MtdError], CreateAmendPensionChargesSchema] =
+    ResolveDetailedTaxYear(minimumTaxYear = TaxYear.fromMtd("2021-22")).apply(taxYear) andThen schemaFor
 
-  def schemaFor(taxYear: String)(implicit appConfig: AppConfig): CreateAmendPensionChargesSchema =
-    ResolveTaxYear(taxYear)
-      .map(schemaFor)
-      .getOrElse(defaultSchema)
-
-  private def schemaFor(taxYear: TaxYear): CreateAmendPensionChargesSchema = {
-    if (taxYear.year >= TaxYear.starting(2024).year) Def2
-    else Def1
-  }
+  private def schemaFor(taxYear: TaxYear): Validated[Seq[MtdError], CreateAmendPensionChargesSchema] =
+    if (taxYear.year >= TaxYear.starting(2024).year) Valid(Def2)
+    else Valid(Def1)
 
 }

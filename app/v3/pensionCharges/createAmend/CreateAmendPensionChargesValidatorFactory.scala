@@ -18,6 +18,7 @@ package v3.pensionCharges.createAmend
 
 import api.config.AppConfig
 import api.controllers.validators.Validator
+import cats.data.Validated.{Invalid, Valid}
 import play.api.libs.json.JsValue
 import v3.pensionCharges.createAmend.CreateAmendPensionChargesSchema.{Def1, Def2}
 import v3.pensionCharges.createAmend.def1.model.Def1_CreateAmendPensionChargesValidator
@@ -29,10 +30,10 @@ import javax.inject.Inject
 class CreateAmendPensionChargesValidatorFactory @Inject() (implicit appConfig: AppConfig) {
 
   def validator(nino: String, taxYear: String, body: JsValue): Validator[CreateAmendPensionChargesRequestData] = {
-    val schema = CreateAmendPensionChargesSchema.schemaFor(taxYear)
-    schema match {
-      case Def1 => new Def1_CreateAmendPensionChargesValidator(nino, taxYear, body)
-      case Def2 => new Def2_CreateAmendPensionChargesValidator(nino, taxYear, body)
+    CreateAmendPensionChargesSchema.schemaFor(taxYear) match {
+      case Valid(Def1)     => new Def1_CreateAmendPensionChargesValidator(nino, taxYear, body)
+      case Valid(Def2)     => new Def2_CreateAmendPensionChargesValidator(nino, taxYear, body)
+      case Invalid(errors) => Validator.returningErrors(errors)
     }
   }
 

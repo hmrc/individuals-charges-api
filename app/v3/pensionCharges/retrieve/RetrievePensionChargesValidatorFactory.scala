@@ -26,13 +26,10 @@ import v3.pensionCharges.retrieve.model.request.RetrievePensionChargesRequestDat
 class RetrievePensionChargesValidatorFactory {
 
   def validator(nino: String, taxYear: String): Validator[RetrievePensionChargesRequestData] = {
-    val default = new Def1_RetrievePensionChargesValidator(nino, taxYear)
-
     RetrievePensionChargesSchema.schemaFor(Some(taxYear)) match {
       case Valid(Def1)     => new Def1_RetrievePensionChargesValidator(nino, taxYear)
       case Valid(Def2)     => new Def2_RetrievePensionChargesValidator(nino, taxYear)
       case Invalid(errors) => Validator.returningErrors(errors)
-      case _               => default
     }
   }
 

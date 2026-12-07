@@ -16,13 +16,14 @@
 
 package v3.pensionCharges.retrieve
 
-import api.controllers.validators.resolvers.ResolveTaxYear
+import api.controllers.validators.resolvers.ResolveDetailedTaxYear
 import api.models.domain.TaxYear
 import api.models.errors.MtdError
 import api.schema.DownstreamReadable
 import cats.data.Validated
 import cats.data.Validated.Valid
 import play.api.libs.json.Reads
+import scala.math.Ordered.orderingToOrdered
 import v3.pensionCharges.retrieve.def1.model.response.Def1_RetrievePensionChargesResponse
 import v3.pensionCharges.retrieve.def2.model.response.Def2_RetrievePensionChargesResponse
 import v3.pensionCharges.retrieve.model.response.RetrievePensionChargesResponse
@@ -43,17 +44,16 @@ object RetrievePensionChargesSchema {
 
   val schema: RetrievePensionChargesSchema = Def1
 
-  def schemaFor(maybeTaxYear: Option[String]): Validated[Seq[MtdError], RetrievePensionChargesSchema] =
+  def schemaFor(maybeTaxYear: Option[String]): Validated[Seq[MtdError], RetrievePensionChargesSchema] = {
     maybeTaxYear match {
-      case Some(taxYearString) => ResolveTaxYear(taxYearString) andThen schemaFor
+      case Some(taxYearString) => ResolveDetailedTaxYear(minimumTaxYear = TaxYear.fromMtd("2021-22")).apply(taxYearString) andThen schemaFor
       case None                => Valid(schema)
     }
+  }
 
   def schemaFor(taxYear: TaxYear): Validated[Seq[MtdError], RetrievePensionChargesSchema] = {
-    taxYear.year match {
-      case x if x < 2025 => Valid(Def1)
-      case _             => Valid(Def2)
-    }
+    if (taxYear < TaxYear.fromMtd("2024-25")) Valid(Def1)
+    else Valid(Def2)
   }
 
 }
