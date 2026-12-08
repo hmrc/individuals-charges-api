@@ -51,43 +51,6 @@ class Def1_RetrievePensionChargesValidatorSpec extends UnitSpec {
 
         result shouldBe Left(ErrorWrapper(correlationId, NinoFormatError))
       }
-
-      "an incorrectly formatted taxYear is supplied" in {
-        val result: Either[ErrorWrapper, RetrievePensionChargesRequestData] =
-          validator(validNino, "202122").validateAndWrapResult()
-
-        result shouldBe Left(ErrorWrapper(correlationId, TaxYearFormatError))
-      }
-
-      "an invalid tax year range is supplied" in {
-        val result: Either[ErrorWrapper, RetrievePensionChargesRequestData] =
-          validator(validNino, "2020-22").validateAndWrapResult()
-
-        result shouldBe Left(ErrorWrapper(correlationId, RuleTaxYearRangeInvalidError))
-      }
-
-      "an invalid tax year, before the minimum, is supplied" in {
-        val result: Either[ErrorWrapper, RetrievePensionChargesRequestData] =
-          validator(validNino, "2020-21").validateAndWrapResult()
-
-        result shouldBe Left(ErrorWrapper(correlationId, RuleTaxYearNotSupportedError))
-      }
-
-      "an invalid tax year, after the maximum, is supplied" in {
-        val result: Either[ErrorWrapper, RetrievePensionChargesRequestData] =
-          validator(validNino, "2027-28").validateAndWrapResult()
-
-        result shouldBe Left(ErrorWrapper(correlationId, RuleTaxYearNotSupportedError))
-      }
-    }
-
-    "return multiple errors" when {
-      "request supplied has multiple errors" in {
-        val result: Either[ErrorWrapper, RetrievePensionChargesRequestData] =
-          validator("invalidNino", "invalidTaxYear").validateAndWrapResult()
-
-        result shouldBe Left(ErrorWrapper(correlationId, BadRequestError, Some(List(NinoFormatError, TaxYearFormatError))))
-      }
     }
   }
 

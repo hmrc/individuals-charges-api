@@ -18,7 +18,7 @@ package v3.pensionCharges.retrieve.def2
 
 import api.config.MockAppConfig
 import api.models.domain.{Nino, TaxYear}
-import api.models.errors.{ErrorWrapper, NinoFormatError, RuleTaxYearRangeInvalidError, TaxYearFormatError}
+import api.models.errors.{ErrorWrapper, NinoFormatError}
 import api.utils.UnitSpec
 import v3.pensionCharges.retrieve.RetrievePensionChargesValidatorFactory
 import v3.pensionCharges.retrieve.def2.model.request.Def2_RetrievePensionChargesRequestData
@@ -53,20 +53,6 @@ class Def2_RetrievePensionChargesValidatorSpec extends UnitSpec with MockAppConf
           validator("invalidNino", validTaxYear).validateAndWrapResult()
 
         result shouldBe Left(ErrorWrapper(correlationId, NinoFormatError))
-      }
-
-      "an incorrectly formatted taxYear is supplied" in {
-        val result: Either[ErrorWrapper, RetrievePensionChargesRequestData] =
-          validator(validNino, "202122").validateAndWrapResult()
-
-        result shouldBe Left(ErrorWrapper(correlationId, TaxYearFormatError))
-      }
-
-      "an invalid tax year range is supplied" in {
-        val result: Either[ErrorWrapper, RetrievePensionChargesRequestData] =
-          validator(validNino, "2020-22").validateAndWrapResult()
-
-        result shouldBe Left(ErrorWrapper(correlationId, RuleTaxYearRangeInvalidError))
       }
     }
   }

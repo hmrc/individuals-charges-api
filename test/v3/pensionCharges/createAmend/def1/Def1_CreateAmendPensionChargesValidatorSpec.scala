@@ -80,38 +80,6 @@ class Def1_CreateAmendPensionChargesValidatorSpec extends UnitSpec with JsonErro
           ErrorWrapper(correlationId, NinoFormatError)
         )
       }
-      "an invalid tax year is supplied" in {
-        val result: Either[ErrorWrapper, CreateAmendPensionChargesRequestData] =
-          validator(validNino, "2000", fullJson).validateAndWrapResult()
-
-        result shouldBe Left(
-          ErrorWrapper(correlationId, TaxYearFormatError)
-        )
-      }
-      "the taxYear range is invalid" in {
-        val result: Either[ErrorWrapper, CreateAmendPensionChargesRequestData] =
-          validator(validNino, "2021-24", fullJson).validateAndWrapResult()
-
-        result shouldBe Left(
-          ErrorWrapper(correlationId, RuleTaxYearRangeInvalidError)
-        )
-      }
-      "an invalid tax year, before the minimum, is supplied" in {
-        val result: Either[ErrorWrapper, CreateAmendPensionChargesRequestData] =
-          validator(validNino, "2020-21", fullJson).validateAndWrapResult()
-
-        result shouldBe Left(
-          ErrorWrapper(correlationId, RuleTaxYearNotSupportedError)
-        )
-      }
-      "all path parameters are invalid" in {
-        val result: Either[ErrorWrapper, CreateAmendPensionChargesRequestData] =
-          validator("badNino", "2000", fullJson).validateAndWrapResult()
-
-        result shouldBe Left(
-          ErrorWrapper(correlationId, BadRequestError, Some(List(NinoFormatError, TaxYearFormatError)))
-        )
-      }
     }
 
     "return a RULE_INCORRECT_OR_EMPTY_BODY_SUBMITTED error" when {

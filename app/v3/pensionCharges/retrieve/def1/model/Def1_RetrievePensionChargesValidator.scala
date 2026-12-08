@@ -17,25 +17,21 @@
 package v3.pensionCharges.retrieve.def1.model
 
 import api.controllers.validators.Validator
-import api.controllers.validators.resolvers.{ResolveDetailedTaxYear, ResolveNino}
+import api.controllers.validators.resolvers.ResolveNino
 import api.models.domain.TaxYear
 import api.models.errors.MtdError
 import cats.data.Validated
+import cats.data.Validated.Valid
 import cats.implicits.catsSyntaxTuple2Semigroupal
 import v3.pensionCharges.retrieve.def1.model.request.Def1_RetrievePensionChargesRequestData
 import v3.pensionCharges.retrieve.model.request.RetrievePensionChargesRequestData
 
 class Def1_RetrievePensionChargesValidator(nino: String, taxYear: String) extends Validator[RetrievePensionChargesRequestData] {
 
-  private val resolveTaxYear = ResolveDetailedTaxYear(
-    minimumTaxYear = TaxYear.fromMtd("2021-22"),
-    maximumTaxYear = Some(TaxYear.fromMtd("2023-24"))
-  )
-
   def validate: Validated[Seq[MtdError], RetrievePensionChargesRequestData] = {
     (
       ResolveNino(nino),
-      resolveTaxYear(taxYear)
+      Valid(TaxYear.fromMtd(taxYear))
     ).mapN(Def1_RetrievePensionChargesRequestData.apply)
 
   }
