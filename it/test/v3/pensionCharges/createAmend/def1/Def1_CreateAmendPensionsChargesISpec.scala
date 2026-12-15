@@ -117,6 +117,7 @@ class Def1_CreateAmendPensionsChargesISpec extends IntegrationBaseSpec {
             val response: WSResponse = await(mtdRequest.put(requestBody))
             response.status shouldBe expectedStatus
             response.json shouldBe expectedBody.asJson
+            assertStandardApiHeaders(response)
           }
         }
 
