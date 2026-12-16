@@ -17,33 +17,32 @@
 package api.controllers
 
 import api.utils.IdGenerator
+import play.api.libs.typedmap.TypedKey
+import play.api.mvc.RequestHeader
 import uk.gov.hmrc.http.HeaderCarrier
 
 case class RequestContext(hc: HeaderCarrier, correlationId: String, endpointLogContext: EndpointLogContext) {
-
-  def withCorrelationId(correlationId: String): RequestContext =
-    copy(correlationId = correlationId)
-
+  def withCorrelationId(correlationId: String): RequestContext = copy(correlationId = correlationId)
 }
 
 object RequestContext {
 
+  val CorrelationIdKey: TypedKey[String] = TypedKey[String]("correlationId")
+
   implicit def fromParts(implicit hc: HeaderCarrier, correlationId: String, endpointLogContext: EndpointLogContext): RequestContext =
     RequestContext(hc, correlationId, endpointLogContext)
 
-  def from(idGenerator: IdGenerator, endpointLogContext: EndpointLogContext)(implicit hc: HeaderCarrier): RequestContext =
-    RequestContext(hc, idGenerator.generateCorrelationId, endpointLogContext)
+  def from(idGenerator: IdGenerator, endpointLogContext: EndpointLogContext)(implicit hc: HeaderCarrier, request: RequestHeader): RequestContext = {
+    val correlationId: String = request.attrs.get(CorrelationIdKey).getOrElse(idGenerator.generateCorrelationId)
+    RequestContext(hc, correlationId, endpointLogContext)
+  }
 
 }
 
 trait RequestContextImplicits {
-
-  implicit def toHeaderCarrier(implicit ctx: RequestContext): HeaderCarrier = ctx.hc
-
-  implicit def toCorrelationId(implicit ctx: RequestContext): String = ctx.correlationId
-
+  implicit def toHeaderCarrier(implicit ctx: RequestContext): HeaderCarrier           = ctx.hc
+  implicit def toCorrelationId(implicit ctx: RequestContext): String                  = ctx.correlationId
   implicit def toEndpointLogContext(implicit ctx: RequestContext): EndpointLogContext = ctx.endpointLogContext
-
 }
 
 object RequestContextImplicits extends RequestContextImplicits

@@ -20,12 +20,12 @@ import api.config.MockAppConfig
 import api.models.auth.UserDetails
 import api.models.errors.*
 import api.services.{EnrolmentsAuthService, MockEnrolmentsAuthService, MockMtdIdLookupService, MtdIdLookupService}
+import api.utils.{IdGenerator, MockIdGenerator}
 import play.api.Configuration
 import play.api.libs.json.JsObject
 import play.api.mvc.{Action, AnyContent, Result}
 import uk.gov.hmrc.auth.core.Enrolment
 import uk.gov.hmrc.auth.core.authorise.Predicate
-import uk.gov.hmrc.http.HeaderCarrier
 
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
@@ -46,6 +46,26 @@ class AuthorisedControllerSpec extends ControllerBaseSpec with MockAppConfig {
         MockedEnrolmentsAuthService.authoriseUser()
 
         val result: Future[Result] = controller.action(nino)(fakeGetRequest)
+        status(result) shouldBe OK
+      }
+
+      "attach a correlation ID when the action is invoked without one" in new Test {
+        MockedMtdIdLookupService.lookup(nino) returns Future.successful(Right(mtdId))
+        MockedEnrolmentsAuthService.authoriseUser()
+
+        val result = controller.action(nino)(fakeGetRequest)
+
+        status(result) shouldBe OK
+      }
+
+      "preserve an existing correlation ID in the action request" in new Test {
+        MockedMtdIdLookupService.lookup(nino) returns Future.successful(Right(mtdId))
+        MockedEnrolmentsAuthService.authoriseUser()
+
+        val correlationId = "a1e8057e-fbbc-47a8-a8b4-78d9f015c253"
+        val request       = fakeGetRequest.addAttr(RequestContext.CorrelationIdKey, correlationId)
+        val result        = controller.action(nino, correlationId)(request)
+
         status(result) shouldBe OK
       }
     }
@@ -113,6 +133,19 @@ class AuthorisedControllerSpec extends ControllerBaseSpec with MockAppConfig {
         status(result) shouldBe BadRequestError.httpStatus
         contentAsJson(result) shouldBe BadRequestError.asJson
       }
+
+      "return the request correlation ID and standard headers" in new Test {
+        MockedMtdIdLookupService.lookup(nino) returns Future.successful(Left(NinoFormatError))
+
+        val correlationId = "a1e8057e-fbbc-47a8-a8b4-78d9f015c253"
+        val request       = fakeGetRequest.addAttr(RequestContext.CorrelationIdKey, correlationId)
+        val result        = controller.action(nino)(request)
+
+        status(result) shouldBe BAD_REQUEST
+        contentAsJson(result) shouldBe NinoFormatError.asJson
+        header("X-CorrelationId", result) shouldBe Some(correlationId)
+        header("X-Content-Type-Options", result) shouldBe Some("nosniff")
+      }
     }
 
     "the nino is invalid" should {
@@ -161,29 +194,68 @@ class AuthorisedControllerSpec extends ControllerBaseSpec with MockAppConfig {
     }
   }
 
-  trait Test extends MockEnrolmentsAuthService with MockMtdIdLookupService {
-    val hc: HeaderCarrier = HeaderCarrier()
+  "Lookup and authorisation error responses" should {
+    val requestCorrelationId = "a1e8057e-fbbc-47a8-a8b4-78d9f015c253"
+
+    Seq[MtdError](NinoFormatError, InvalidBearerTokenError, ClientOrAgentNotAuthorisedError, InternalError).foreach { error =>
+      s"return standard headers for lookup error ${error.code}" in new Test {
+        MockedMtdIdLookupService.lookup(nino) returns Future.successful(Left(error))
+        val request = fakeGetRequest.addAttr(RequestContext.CorrelationIdKey, requestCorrelationId)
+        val result  = controller.action(nino)(request)
+
+        status(result) shouldBe error.httpStatus
+        contentAsJson(result) shouldBe error.asJson
+        header("X-CorrelationId", result) shouldBe Some(requestCorrelationId)
+        header("X-Content-Type-Options", result) shouldBe Some("nosniff")
+      }
+    }
+
+    Seq[MtdError](ClientOrAgentNotAuthorisedError, InternalError).foreach { error =>
+      s"return standard headers for authorisation error ${error.code}" in new Test {
+        MockedMtdIdLookupService.lookup(nino) returns Future.successful(Right(mtdId))
+        MockedEnrolmentsAuthService
+          .authoriseAgent(mtdId, supportingAgentAccessAllowed = true)
+          .returns(Future.successful(Left(error)))
+
+        val request = fakeGetRequest.addAttr(RequestContext.CorrelationIdKey, requestCorrelationId)
+        val result  = controller.action(nino)(request)
+
+        status(result) shouldBe error.httpStatus
+        contentAsJson(result) shouldBe error.asJson
+        header("X-CorrelationId", result) shouldBe Some(requestCorrelationId)
+        header("X-Content-Type-Options", result) shouldBe Some("nosniff")
+      }
+    }
+  }
+
+  trait Test extends MockEnrolmentsAuthService with MockMtdIdLookupService with MockIdGenerator {
+    val generatedCorrelationId = "test-correlation-id"
+
+    MockedIdGenerator.generateCorrelationId.returns(generatedCorrelationId).anyNumberOfTimes()
 
     class TestController extends AuthorisedController(cc) {
       val endpointName = "test-endpoint"
 
       override val authService: EnrolmentsAuthService = mockEnrolmentsAuthService
       override val lookupService: MtdIdLookupService  = mockMtdIdLookupService
+      override val idGenerator: IdGenerator           = mockIdGenerator
 
-      def action(nino: String): Action[AnyContent] = authorisedAction(nino).async {
-        Future.successful(Ok(JsObject.empty))
-      }
+      def action(nino: String, expectedCorrelationId: String = generatedCorrelationId): Action[AnyContent] =
+        authorisedAction(nino).async { request =>
+          request.attrs.get(RequestContext.CorrelationIdKey) shouldBe Some(expectedCorrelationId)
+          Future.successful(Ok(JsObject.empty))
+        }
 
     }
 
     lazy val controller = new TestController()
 
-    protected def supportingAgentsfeatureEnabled: Boolean = true
+    protected def supportingAgentsFeatureEnabled: Boolean = true
 
     protected def endpointAllowsSupportingAgents: Boolean = true
 
     MockedAppConfig.featureSwitchConfig.anyNumberOfTimes() returns Configuration(
-      "supporting-agents-access-control.enabled" -> supportingAgentsfeatureEnabled
+      "supporting-agents-access-control.enabled" -> supportingAgentsFeatureEnabled
     )
 
     MockedAppConfig
